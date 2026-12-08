@@ -60,7 +60,7 @@ configurations {
 dependencies {
     // Solace Messaging API for Jakarta Messaging Dependencies
     // (jakarta.jms-api:3.1.0 is pulled transitively by sol-jms-jakarta at compile scope)
-    implementation group: 'com.solacesystems', name:'sol-jms-jakarta', version: '[10.30.1,)'
+    implementation group: 'com.solacesystems', name:'sol-jms-jakarta', version: '[10.31.0,)'
     implementation group: 'org.apache.logging.log4j', name: 'log4j-api', version: '2.+'
     implementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.+'
     implementation group: 'org.apache.logging.log4j', name: 'log4j-jcl', version: '2.+'
@@ -162,6 +162,7 @@ def scripts = [
     'extJndiTest':'com.solace.samples.jakarta.messaging.ExtJndiTest',
     'activeFlowIndication':'com.solace.samples.jakarta.messaging.features.ActiveFlowIndication',
     'queueBrowser':'com.solace.samples.jakarta.messaging.features.QueueBrowser',
+    'asyncSendQueueProducer':'com.solace.samples.jakarta.messaging.features.AsyncSendQueueProducer',
     'secureSession':'com.solace.samples.jakarta.messaging.features.SecureSession',
     'dtQueuePublisher':'com.solace.samples.jakarta.messaging.features.distributedtracing.manualinstrumentation.QueuePublisher',
     'dtQueueSubscriber':'com.solace.samples.jakarta.messaging.features.distributedtracing.manualinstrumentation.QueueSubscriber',
