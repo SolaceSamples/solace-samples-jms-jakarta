@@ -17,7 +17,9 @@ run.enabled = false
 distTar.enabled=false
 distZip.enabled=false
 
-applicationName = 'solace-samples-jms'
+application {
+    applicationName = 'solace-samples-jms'
+}
 //version = ''
 
 jar {
@@ -29,6 +31,11 @@ jar {
     }
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 // Download context sensitive help and/or source code for eclipse and idea
 eclipse {
     classpath {
@@ -37,8 +44,8 @@ eclipse {
     }
     jdt {
         //if you want to alter the java versions (by default they are configured with gradle java plugin settings):
-        sourceCompatibility = 11
-        targetCompatibility = 11
+        sourceCompatibility = 17
+        targetCompatibility = 17
     }
 }
 
@@ -59,29 +66,29 @@ configurations {
 
 dependencies {
     // Solace Messaging API for JMS Dependencies
-    implementation group: 'com.solacesystems', name:'sol-jms', version: '[10.30.1,)'
-    implementation group: 'javax.jms', name: 'javax.jms-api', version: '2.0.1'
-    implementation group: 'org.apache.logging.log4j', name: 'log4j-api', version: '2.+'
-    implementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.+'
-    implementation group: 'org.apache.logging.log4j', name: 'log4j-jcl', version: '2.+'
+    implementation 'com.solacesystems:sol-jms:[10.31.0,)'
+    implementation 'javax.jms:javax.jms-api:2.0.1'
+    implementation 'org.apache.logging.log4j:log4j-api:2.+'
+    implementation 'org.apache.logging.log4j:log4j-core:2.+'
+    implementation 'org.apache.logging.log4j:log4j-jcl:2.+'
 
     // Only required when using SERDES
-    implementation platform(group: 'com.solace', name: 'solace-schema-registry-serdes-bom', version: '1.+')
-    implementation group: 'com.solace', name: 'solace-schema-registry-avro-serde'
-    implementation group: 'com.solace', name: 'solace-schema-registry-jsonschema-serde'
+    implementation platform('com.solace:solace-schema-registry-serdes-bom:1.+')
+    implementation 'com.solace:solace-schema-registry-avro-serde'
+    implementation 'com.solace:solace-schema-registry-jsonschema-serde'
 
     //OpenTelemetry dependency
-    implementation group: 'io.opentelemetry', name: 'opentelemetry-exporter-otlp', version: '1.47.+'
-    implementation group: 'io.opentelemetry.semconv', name: 'opentelemetry-semconv', version: '1.29.+'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp:1.47.+'
+    implementation 'io.opentelemetry.semconv:opentelemetry-semconv:1.29.+'
 
     //Solace OpenTelemetry Integration for JMS
-    implementation group: 'com.solace', name: 'solace-opentelemetry-jms-integration', version: '1.1.0'
+    implementation 'com.solace:solace-opentelemetry-jms-integration:1.1.0'
 
     // For any local libs that are not available from mavenCentral
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
     // Avro tools for schema code generation
-    avroTools group: 'org.apache.avro', name: 'avro-tools', version: '1.12.0'
+    avroTools 'org.apache.avro:avro-tools:1.12.0'
 }
 
 tasks.named('installDist') {
@@ -182,19 +189,19 @@ scripts.each() { scriptName, className ->
         def t = tasks.create(name: scriptName+'StartScript', type: CreateStartScripts) {
         mainClass = className
         applicationName = scriptName
-        outputDir = new File(project.buildDir, 'scripts')
+        outputDir = layout.buildDirectory.dir('scripts').get().asFile
         classpath = jar.outputs.files + project.configurations.runtimeClasspath
     }
-    applicationDistribution.into("bin") {
+    application.applicationDistribution.into("bin") {
         from(t)
-        fileMode = 0755
+        filePermissions { unix(0755) }
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
     //createAllStartScripts.dependsOn(t)
 }
 
 installDist {
-    destinationDir = new File(project.buildDir, 'staged')
+    destinationDir = layout.buildDirectory.dir('staged').get().asFile
 }
 
 assemble.dependsOn installDist
